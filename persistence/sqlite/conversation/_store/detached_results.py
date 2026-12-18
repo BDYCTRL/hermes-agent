@@ -6,7 +6,7 @@ import time
 from typing import Any
 from persistence.sqlite._holder import StoreHolder
 from persistence.sqlite.conversation._store.messages import _bump_session_counters, _check_transcript_write_guards, _message_row_params
-from persistence.sqlite.conversation._store.rules import stamp_message_uid
+from session_rules.turns import stamp_message_uid
 
 
 _LINEAGE_MATCH_SQL = """WITH RECURSIVE lineage(id) AS (SELECT ? UNION
