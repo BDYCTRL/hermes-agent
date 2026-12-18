@@ -27,6 +27,7 @@ from hermes_cli.plugins_state import PluginState
 if TYPE_CHECKING:
     from collections.abc import Awaitable
     from hermes_cli.plugin_platform import Payload
+    from hermes_cli.plugin_sdk import HostPolicy
     from hermes_cli.plugins import PluginManager
 
 _UNSET = object()
@@ -58,6 +59,12 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
     def plugin_id(self) -> str:
         """Return the effective registry id used for this plugin's namespaces."""
         return _facade().manifest_key(self.manifest)
+
+    @cached_property
+    def policy(self) -> HostPolicy:
+        """Bind policy checks to the profile owning this plugin."""
+        from hermes_cli.plugin_sdk import HostPolicy
+        return HostPolicy(lambda: self._manager.owner_home)
 
     def has_provider(self, family: str, name: str) -> bool:
         """Check a profile-scoped provider registration without loading or calling it."""
