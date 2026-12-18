@@ -26,6 +26,7 @@ from hermes_cli.plugins_state import PluginState
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable
+    from hermes_cli.plugin_oauth import PluginOAuth
     from hermes_cli.plugin_platform import Payload
     from hermes_cli.plugin_sdk import HostPolicy
     from hermes_cli.plugins import PluginManager
@@ -120,6 +121,15 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
     def state(self) -> PluginState:
         """This plugin's profile-scoped durable JSON state facade."""
         return _facade().PluginState(self.plugin_id, self.manifest.data_namespace)
+
+    @cached_property
+    def oauth(self) -> PluginOAuth:
+        """Sign-ins for this plugin's ``oauth:`` entries, run by Hermes in this manager's profile
+        (:class:`hermes_cli.plugin_oauth.PluginOAuth`); a host remote facade on the owner process."""
+        from hermes_cli.plugin_oauth import PluginOAuth
+
+        manifest_dir = self.manifest.path if self.manifest.source != "entrypoint" else None
+        return PluginOAuth(Path(manifest_dir) if manifest_dir else None, lambda: self._manager.owner_home)
 
     @cached_property
     def platform_actions(self):
