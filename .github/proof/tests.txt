@@ -1,0 +1,1 @@
+tests/pm/test_uv_lock_git_fetch_retry.py tests/hermes_cli/test_post_update.py tests/hermes_cli/test_left_core_migration.py
